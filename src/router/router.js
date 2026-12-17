@@ -3,6 +3,7 @@ import CustomError from "../pages/errors/CustomError.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import SignUp from "../pages/users/SignUp.vue";
 import Login from "../pages/auth/Login.vue";
+import PostShow from "../pages/posts/PostShow.vue";
 
 // 라우팅 정의 배열
 const routes = [
@@ -32,10 +33,15 @@ const routes = [
     component: PostIndex, // 해당 경로로 이동할때 랜더링할 컴포넌트 지정
   },
   {
+    path: "/posts/:id",
+    component: PostShow,
+  },
+
+  // 에러
+  {
     path: "/errors",
     component: CustomError,
   },
-    // 에러
 ];
 
 // 라우터 인스턴스 생성

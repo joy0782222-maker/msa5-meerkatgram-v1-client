@@ -140,9 +140,11 @@ img {
 }
 .icon-heart {
   --icon: url('./assets/icons/heart.svg');
+  color: #e5484d;
 }
 .icon-heart-outline {
   --icon: url('./assets/icons/heart-outline.svg');
+  color: #e5484d;
 }
 
 /* ---------- 화면 틀 ---------- */
