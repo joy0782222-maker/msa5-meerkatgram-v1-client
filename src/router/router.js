@@ -4,12 +4,27 @@ import { createRouter, createWebHistory } from "vue-router";
 import SignUp from "../pages/users/SignUp.vue";
 import Login from "../pages/auth/Login.vue";
 import PostShow from "../pages/posts/PostShow.vue";
+import { useAuthStore } from "../store/useAuthStore.js";
+
+/**
+ * 라우트에 접근 권한정보 생성
+ * @param {boolean} requiresAuth 로그인 후 열수 있는 화면 (true: 로그인 필요)
+ * @param {boolean} isGuestOnly 로그인 전 열수 있는 화면 (true: 비로그인 전용)
+ * @returns {{requiresAuth: boolean ,isGuestOnly: boolean}} meta
+ */
+const createRouteMeta = (requiresAuth, isGuestOnly) => {
+  return {
+    requiresAuth,
+    isGuestOnly
+  }
+}
 
 // 라우팅 정의 배열
 const routes = [
   {
     path: '/',
     redirect: '/posts', // `path`로 설정된 경로롤 이동할때 `redirect`에 설정된 경로로 재연결 시켜주는 속셩
+    meta: createRouteMeta(false, false),
   },
 
 
@@ -17,6 +32,7 @@ const routes = [
   {
     path: "/login",
     component: Login,
+    meta: createRouteMeta(false, true),
   },
 
 
@@ -24,23 +40,27 @@ const routes = [
   {
     path: "/sign-up",
     component: SignUp,
+    meta: createRouteMeta(false, true),
   },
-  
+
 
   // 게시글
   {
     path: "/posts", // 라우팅 경로 설정
     component: PostIndex, // 해당 경로로 이동할때 랜더링할 컴포넌트 지정
+    meta: createRouteMeta(false, false),
   },
   {
     path: "/posts/:id",
     component: PostShow,
+    meta: createRouteMeta(true, false),
   },
 
   // 에러
   {
     path: "/errors",
     component: CustomError,
+    meta: createRouteMeta(false, false),
   },
 ];
 
@@ -50,5 +70,24 @@ const router = createRouter({
   // routes: routes, --변수명과 속성명이 같으면 축약가능
   routes,
 });
+
+// 네비게이션 가드: Vue Router에서 각 네비게이션들에 특정 로직을 실행하고싶을때 사용
+router.beforeEach((to, from, next) => {
+  // authSrote 가져오기
+  const authStore = useAuthStore();
+
+  // 인증이 필요한 페이지인데 로그인이 안된 경우 -> 로그인 페이지로 이동
+  if(to.meta.requiresAuth && !authStore.isLoggedIn) {
+    return next({path: '/login'});
+  }
+
+  // 게스트만 접근 가능한 페이지인데, 로그인 중인 경우 -> 메인 페이지로 이동
+  if(to.meta.isGuestOnly && authStore.isLoggedIn) {
+      return next({path: '/'});
+  }
+
+    // 나머지는 통과
+    next();
+  });
 
 export default router;
