@@ -84,7 +84,7 @@ onBeforeMount(async () => {
         <div class="post-meta">
           <div class="author-box">
             <img
-              :src="post.author.pofile || loadFailedImg"
+              :src="post.author.profile || loadFailedImg"
               alt=""
               class="avatar"
               @error="handleLoadImageError"
