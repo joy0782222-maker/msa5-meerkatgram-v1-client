@@ -72,9 +72,16 @@ const router = createRouter({
 });
 
 // 네비게이션 가드: Vue Router에서 각 네비게이션들에 특정 로직을 실행하고싶을때 사용
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   // authSrote 가져오기
   const authStore = useAuthStore();
+
+  // AccessToken(인증)이 없을때 && 토큰 재발급 시도를 한번도 안함
+  //  ->토큰 재발급 요청시도
+  if (!authStore.isLoggedIn && !authStore.isReissued) {
+    // 토큰 재발급 처리 실패후 오류처리 하지않고 비로그인 상태로 후속처리
+    await authStore.reissue();
+  }
 
   // 인증이 필요한 페이지인데 로그인이 안된 경우 -> 로그인 페이지로 이동
   if(to.meta.requiresAuth && !authStore.isLoggedIn) {
