@@ -2,6 +2,7 @@
 
 import { RouterLink, useRouter } from 'vue-router';
 import { useAuthStore } from '../store/useAuthStore';
+import myAxios from '../api/myAxios';
 
 const router = useRouter();
 const autoStore = useAuthStore();
@@ -14,9 +15,15 @@ const redirectSignUp = () => {
   router.push('/sign-up');
 }
 
-const logout = () => {
-  // todo: 로그아웃 구현시 작업
-  autoStore.clearAuthStore();
+const logout = async () => {
+  try {
+    await myAxios.post('/api/auth/logout');
+    autoStore.clearAuthStore();
+  } catch (error) {
+    console.log(error);
+    alert('로그아웃 실패');
+  }
+
 }
 </script>
 
