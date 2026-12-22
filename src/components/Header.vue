@@ -18,11 +18,12 @@ const redirectSignUp = () => {
 const logout = async () => {
   try {
     await myAxios.post('/api/auth/logout');
+    autoStore.clearAuthStore();
   } catch (error) {
-    
+    console.log(error);
+    alert('로그아웃 실패');
   }
 
-  autoStore.clearAuthStore();
 }
 </script>
 
