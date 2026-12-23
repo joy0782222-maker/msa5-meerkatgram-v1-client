@@ -1,5 +1,10 @@
 import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
+import router from './router/router.js'
+import { createPinia } from 'pinia'
 
-createApp(App).mount('#app')
+createApp(App) // 시작
+.use(createPinia())
+.use(router)
+.mount('#app') // 끗
